@@ -1,0 +1,53 @@
+library(ggplot2)
+
+# Agricultural Disaster Insurance budget
+# Unit: million KRW
+
+budget_total <- data.frame(
+  year = 2014:2026,
+  budget = c(
+    270110,  # 2014
+    285349,  # 2015
+    286885,  # 2016
+    286995,  # 2017
+    252148,  # 2018
+    326046,  # 2019
+    479416,  # 2020
+    475464,  # 2021
+    632413,  # 2022
+    730922,  # 2023
+    657104,  # 2024
+    801929,  # 2025
+    887089   # 2026
+  )
+)
+
+ggplot(budget_total, aes(x = year, y = budget)) +
+  geom_line(size = 0.9, color = "#66C2A5") +
+  geom_point(size = 2.5, color = "#66C2A5") +
+  scale_x_continuous(
+    breaks = 2014:2026
+  ) +
+  scale_y_continuous(
+    labels = function(x) format(x, big.mark = ",", scientific = FALSE),
+    breaks = seq(0, 900000, by = 200000),
+    limits = c(0, 900000),
+    expand = expansion(mult = c(0, 0.03))
+  ) +
+  labs(
+    x = "Year",
+    y = "Budget (million KRW)"
+  ) +
+  theme_bw(base_family = "sans", base_size = 14) +
+  theme(
+    plot.title = element_blank(),
+    panel.border = element_rect(color = "grey40", fill = NA, size = 0.8),
+    panel.grid.major = element_line(color = "grey90", size = 0.6),
+    panel.grid.minor = element_line(color = "grey95", size = 0.4),
+    axis.title = element_text(size = 15, color = "black"),
+    axis.text = element_text(size = 11, color = "grey30"),
+    axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 0.5),
+    legend.position = "none",
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA)
+  )
