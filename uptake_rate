@@ -1,0 +1,146 @@
+*******************************************************
+* Figure 2-2-1. Insured by Year and Insurance Uptake Rate
+* Crop Disaster Insurance
+*******************************************************
+
+clear all
+set more off
+
+* Font setting
+graph set window fontface "Arial Narrow"
+
+*******************************************************
+* 1. Enter data
+*******************************************************
+
+input year insured_policies uptake_rate
+2001   8086    17.5
+2005   27780   23.4
+2010   73593   13.0
+2015   154176  21.5
+2016   240781  27.4
+2017   281648  29.7
+2018   330243  32.9
+2019   397689  38.8
+2020   515037  45.0
+2021   577917  49.4
+2022   593943  49.9
+2023   634212  52.0
+2024   684140  54.2
+end
+
+*******************************************************
+* 2. Create x-axis and labels
+*******************************************************
+
+gen x = _n
+
+gen insured_label = string(insured_policies, "%12.0fc")
+replace insured_label = strtrim(insured_label)
+
+gen rate_label = string(uptake_rate, "%4.1f")
+replace rate_label = strtrim(rate_label)
+
+* Put labels for large bars inside the bar to avoid overlap
+gen insured_label_y = insured_policies + 18000
+replace insured_label_y = insured_policies - 30000 if insured_policies >= 500000
+
+* Add buffer above the line labels
+gen rate_label_y = uptake_rate + 2.2
+
+*******************************************************
+* 3. Draw graph
+*******************************************************
+
+#delimit ;
+
+twoway
+    (bar insured_policies x,
+        yaxis(1)
+        barwidth(0.55)
+        fcolor(eltblue)
+        lcolor(none))
+
+    (scatter insured_label_y x,
+        yaxis(1)
+        msymbol(none)
+        mlabel(insured_label)
+        mlabcolor(black)
+        mlabsize(small)
+        mlabposition(12))
+
+    (connected uptake_rate x,
+        yaxis(2)
+        lcolor(cranberry)
+        mcolor(cranberry)
+        msymbol(O)
+        msize(small)
+        lwidth(medthin))
+
+    (scatter rate_label_y x,
+        yaxis(2)
+        msymbol(none)
+        mlabel(rate_label)
+        mlabcolor(cranberry)
+        mlabsize(small)
+        mlabposition(12)),
+
+    title("[Figure 2-2-1] Insured by Year and Insurance Uptake Rate",
+        size(medium)
+        color(black))
+
+    xlabel(1 "2001" 2 "2005" 3 "2010" 4 "2015" 5 "2016" 6 "2017"
+           7 "2018" 8 "2019" 9 "2020" 10 "2021" 11 "2022"
+           12 "2023" 13 "2024",
+           labsize(small))
+
+    ylabel(0(130000)780000,
+        axis(1)
+        format(%12.0fc)
+        labsize(small)
+        angle(0)
+        grid
+        glcolor(gs12)
+        glpattern(dash))
+
+    ylabel(0(10)60,
+        axis(2)
+        labsize(small)
+        angle(0))
+
+    ytitle("Cases",
+        axis(1)
+        size(small))
+
+    ytitle("%",
+        axis(2)
+        size(small))
+
+    xtitle("")
+
+    legend(order(1 "Number of Insured Policies" 3 "Insurance Uptake Rate (%)")
+        position(12)
+        ring(1)
+        row(1)
+        size(small)
+        region(lcolor(white)))
+
+    note("Source: NH NongHyup Property & Casualty Insurance, Agricultural Insurance Department",
+        size(small)
+        position(7))
+
+    graphregion(color(white) lcolor(navy) lwidth(thin))
+    plotregion(color(white) lcolor(white))
+    bgcolor(white)
+
+    xscale(range(0.4 13.6))
+    yscale(axis(1) range(0 820000))
+    yscale(axis(2) range(0 62));
+
+#delimit cr
+
+*******************************************************
+* 4. Export graph
+*******************************************************
+
+graph export "figure_2_2_1_insured_by_year_uptake_rate.png", replace width(2400)
